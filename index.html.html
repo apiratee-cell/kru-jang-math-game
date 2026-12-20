@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>เว็บครูแจง | พิซซ่าหรรษา</title>
+<style>
+:root{--pink:#ffdce8;--peach:#ffe7d3;--mint:#d9f4e8;--lav:#e8e1ff;--ink:#51445e;--purple:#8064b5}
+*{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:linear-gradient(135deg,#fff6f8,#f4f0ff 55%,#effcf6);min-height:100vh}
+header{text-align:center;padding:26px 16px 12px} .brand{display:inline-block;background:#fff;border:2px solid #f4d5e5;border-radius:24px;padding:8px 18px;font-weight:800;color:#a45c87;letter-spacing:.3px}
+h1{font-size:clamp(1.7rem,4vw,2.6rem);margin:12px 0 4px;color:#76559e} header p{margin:0;color:#806f8d}
+main{max-width:900px;margin:12px auto;padding:0 16px 36px}
+.panel{background:#ffffffd9;border:1px solid #eee2f3;border-radius:26px;padding:20px;box-shadow:0 10px 30px #8b6ca51a}
+.intro{display:flex;gap:18px;align-items:center;justify-content:center;flex-wrap:wrap;margin-bottom:16px}
+.teacher{width:116px;height:116px;border-radius:28px;background:linear-gradient(145deg,var(--pink),var(--lav));display:grid;place-items:center;font-size:65px;position:relative}
+.teacher:after{content:"";position:absolute;right:3px;top:8px;width:5px;height:58px;background:#bd8a55;border-radius:6px;transform:rotate(24deg)}
+.speech{max-width:520px;background:#fff4da;border-radius:20px;padding:14px 18px;line-height:1.55}
+.stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.stat{background:#fff;border:1px solid #eee1f1;border-radius:16px;padding:9px 16px;min-width:115px;text-align:center}
+.stat strong{display:block;font-size:1.35rem;color:#76559e}
+.controls{text-align:center;margin:14px 0}
+button{font:inherit;border:0;border-radius:15px;padding:11px 18px;cursor:pointer;font-weight:750;transition:.15s}
+button:hover{transform:translateY(-1px);filter:brightness(.98)}
+.primary{background:#8b70bd;color:#fff;box-shadow:0 4px 0 #6d5598}
+.secondary{background:#ffe1eb;color:#8b5570}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+.card{min-height:112px;background:linear-gradient(145deg,#fff,#f9f2ff);border:2px solid #e6d9f1;border-radius:19px;color:#72549a;font-size:1.35rem;font-weight:800;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;box-shadow:0 4px 0 #e5d8ed}
+.card.revealed{background:#fff3d8;border-color:#f2d59b;color:#76552d}
+.card.matched{background:#e1f7ec;border-color:#a8dfc0;color:#397b5a;cursor:default;box-shadow:none}
+.note{text-align:center;min-height:28px;margin-top:14px;font-weight:700}
+footer{text-align:center;color:#95869d;font-size:.9rem;margin-top:18px}
+@media(max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.card{min-height:90px}.panel{padding:14px}.teacher{width:88px;height:88px;font-size:50px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">🌷 เว็บครูแจง 🌷</div>
+  <h1>🍕 พิซซ่าหรรษา จับคู่ให้เป๊ะ!</h1>
+  <p>จับคู่เศษส่วนกับทศนิยมให้ถูกต้อง แล้วสะสมคะแนนกันเลย</p>
+</header>
+<main>
+<section class="panel">
+  <div class="intro">
+    <div class="teacher" aria-label="ตัวละครครูการ์ตูน">👩🏻‍🏫</div>
+    <div class="speech"><b>สวัสดีจ้า นักคณิตศาสตร์ตัวน้อย!</b><br>เปิดการ์ดทีละ 2 ใบ แล้วจับคู่เศษส่วนกับทศนิยมที่มีค่าเท่ากันนะคะ ตอบถูกได้ 10 คะแนน ✨</div>
+  </div>
+  <div class="stats">
+    <div class="stat">คะแนน<strong id="score">0</strong></div>
+    <div class="stat">เวลาที่ใช้<strong id="time">00:00</strong></div>
+    <div class="stat">คู่ที่จับได้<strong id="pairs">0 / 8</strong></div>
+  </div>
+  <div class="controls">
+    <button class="primary" id="start">เริ่มเกม / เล่นใหม่</button>
+    <button class="secondary" id="how">วิธีเล่น</button>
+  </div>
+  <div id="board" class="grid" aria-label="กระดานเกม"></div>
+  <div class="note" id="message" role="status">กด “เริ่มเกม” เพื่อเริ่มสนุกกันเลย!</div>
+</section>
+<footer>เว็บครูแจง • เกมต้นแบบเพื่อการเรียนรู้คณิตศาสตร์ระดับประถมศึกษา</footer>
+</main>
+<script>
+const pairsData=[
+ ["1/2","0.5"],["1/4","0.25"],["3/4","0.75"],["1/5","0.2"],
+ ["2/5","0.4"],["1/10","0.1"],["3/5","0.6"],["1/่5","0.8"]
+];
+// fix last display value
+pairsData[7]=["4/5","0.8"];
+let deck=[],first=null,lock=false,score=0,matched=0,seconds=0,timer=null,started=false;
+const board=document.getElementById('board'),msg=document.getElementById('message');
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function fmt(t){return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')}
+function update(){document.getElementById('score').textContent=score;document.getElementById('pairs').textContent=matched+' / 8';document.getElementById('time').textContent=fmt(seconds)}
+function start(){
+ clearInterval(timer);score=0;matched=0;seconds=0;first=null;lock=false;started=true;update();
+ deck=shuffle(pairsData.flatMap((p,i)=>[{value:p[0],pair:i,type:'fraction'},{value:p[1],pair:i,type:'decimal'}]));
+ board.innerHTML='';
+ deck.forEach((item,i)=>{const b=document.createElement('button');b.className='card';b.textContent='❔';b.setAttribute('aria-label','การ์ดปิด');b.dataset.index=i;b.addEventListener('click',()=>flip(b,i));board.appendChild(b)});
+ msg.textContent='เริ่มแล้ว! ลองจับคู่ให้ครบทั้ง 8 คู่นะคะ';
+ timer=setInterval(()=>{seconds++;update()},1000);
+}
+function flip(btn,i){
+ if(!started||lock||btn.classList.contains('matched')||btn.classList.contains('revealed'))return;
+ const item=deck[i];btn.textContent=item.value;btn.classList.add('revealed');btn.setAttribute('aria-label',item.value);
+ if(!first){first={btn,item};return}
+ lock=true;
+ if(first.item.pair===item.pair && first.item.type!==item.type){
+   first.btn.classList.remove('revealed');first.btn.classList.add('matched');btn.classList.remove('revealed');btn.classList.add('matched');
+   first.btn.disabled=true;btn.disabled=true;score+=10;matched++;msg.textContent='เก่งมาก! จับคู่ถูกต้อง ได้ 10 คะแนน 🌟';first=null;lock=false;update();
+   if(matched===8){clearInterval(timer);started=false;msg.textContent=`เยี่ยมที่สุด! จับคู่ครบแล้ว ได้ ${score} คะแนน ใช้เวลา ${fmt(seconds)} 🎉`}
+ }else{
+   msg.textContent='ยังไม่ใช่คู่นี้ ลองใหม่อีกครั้งนะคะ';const old=first;first=null;
+   setTimeout(()=>{old.btn.textContent='❔';btn.textContent='❔';old.btn.classList.remove('revealed');btn.classList.remove('revealed');old.btn.setAttribute('aria-label','การ์ดปิด');btn.setAttribute('aria-label','การ์ดปิด');lock=false},850);
+ }
+}
+document.getElementById('start').addEventListener('click',start);
+document.getElementById('how').addEventListener('click',()=>{msg.textContent='วิธีเล่น: กดเริ่มเกม เปิดการ์ดครั้งละ 2 ใบ จับคู่เศษส่วนกับทศนิยมที่มีค่าเท่ากัน คู่ที่ถูกได้ 10 คะแนน จับให้ครบ 8 คู่ค่ะ';});
+</script>
+</body>
+</html>
